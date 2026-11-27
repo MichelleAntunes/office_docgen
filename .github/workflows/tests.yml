@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Michelle Antunes
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: Tests
+
+on: [push, pull_request]
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt pytest
+      - run: PYTHONPATH=. pytest -q tests
