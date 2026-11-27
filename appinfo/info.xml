@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<!--
+  - SPDX-FileCopyrightText: 2026 Michelle Antunes
+  - SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<info>
+	<id>office_docgen</id>
+	<name>Office Document Generator</name>
+	<summary>Lets the Assistant write Word documents, independent of the office suite.</summary>
+	<description>
+	<![CDATA[
+Registers a Task Processing provider that turns a description into an office document (currently .docx).
+It works with any office suite (Euro-Office, Collabora, ...) because it builds the file itself.
+The content is written by the text generation provider of your instance ("Generate text").
+
+This app needs Nextcloud Assistant and a text generation provider.
+]]>
+	</description>
+	<version>0.1.0</version>
+	<licence>AGPL-3.0-or-later</licence>
+	<author>Michelle Antunes</author>
+	<namespace>OfficeDocgen</namespace>
+	<category>tools</category>
+	<category>ai</category>
+	<website>https://github.com/MichelleAntunes/office_docgen</website>
+	<bugs>https://github.com/MichelleAntunes/office_docgen/issues</bugs>
+	<repository type="git">https://github.com/MichelleAntunes/office_docgen</repository>
+	<dependencies>
+		<nextcloud min-version="31" max-version="35"/>
+	</dependencies>
+	<external-app>
+		<docker-install>
+			<registry>ghcr.io</registry>
+			<image>michelleantunes/office_docgen</image>
+			<image-tag>0.1.0</image-tag>
+		</docker-install>
+	</external-app>
+</info>
