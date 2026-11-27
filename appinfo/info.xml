@@ -34,5 +34,13 @@ This app needs Nextcloud Assistant and a text generation provider.
 			<image>michelleantunes/office_docgen</image>
 			<image-tag>0.1.0</image-tag>
 		</docker-install>
+		<environment-variables>
+			<variable>
+				<name>OFFICE_DOCGEN_TASK_TYPE_ID</name>
+				<display-name>Task type id</display-name>
+				<description>Task type this app registers. Leave the default unless you know why.</description>
+				<default>office_docgen:text_to_document</default>
+			</variable>
+		</environment-variables>
 	</external-app>
 </info>
