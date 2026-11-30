@@ -32,9 +32,9 @@ RUN python -m venv .venv && .venv/bin/pip install --no-cache-dir -r requirements
 FROM python:3.13-slim-trixie
 
 # procps provides pgrep, required by healthcheck.sh.
-# libreoffice-writer-nogui + fonts: headless .docx -> .pdf conversion.
+# libreoffice-writer/calc-nogui + fonts: headless .docx -> .pdf and .xlsx -> .ods conversion.
 RUN apt-get update && \
-  apt-get install -y --no-install-recommends procps libreoffice-writer-nogui fonts-liberation fonts-dejavu-core && \
+  apt-get install -y --no-install-recommends procps libreoffice-writer-nogui libreoffice-calc-nogui fonts-liberation fonts-dejavu-core && \
   rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /usr/local/bin/frpc /usr/local/bin/frpc

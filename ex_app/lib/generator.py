@@ -150,24 +150,30 @@ def build_docx(markdown: str) -> bytes:
     return buffer.getvalue()
 
 
-def docx_to_pdf(data: bytes, timeout: int = 120) -> bytes:
-    """Convert a .docx to PDF with headless LibreOffice, so the PDF looks like the Word file."""
+def convert_with_libreoffice(data: bytes, source_ext: str, target_ext: str, timeout: int = 120) -> bytes:
+    """Convert a file with headless LibreOffice, so the result looks like the original."""
     soffice = shutil.which("soffice") or shutil.which("libreoffice")
     if not soffice:
-        raise RuntimeError("LibreOffice is not installed in this container, PDF output is not available")
+        raise RuntimeError(
+            f"LibreOffice is not installed in this container, {target_ext.upper()} output is not available"
+        )
     with tempfile.TemporaryDirectory(prefix="docgen_") as work:
-        source = os.path.join(work, "document.docx")
+        source = os.path.join(work, f"document.{source_ext}")
         with open(source, "wb") as f:
             f.write(data)
         # A private profile directory: parallel conversions must not share (and lock) one profile.
         profile = "file://" + os.path.join(work, "profile")
         result = subprocess.run(
-            [soffice, f"-env:UserInstallation={profile}", "--headless", "--convert-to", "pdf",
+            [soffice, f"-env:UserInstallation={profile}", "--headless", "--convert-to", target_ext,
              "--outdir", work, source],
             capture_output=True, timeout=timeout, check=False,
         )
-        target = os.path.join(work, "document.pdf")
+        target = os.path.join(work, f"document.{target_ext}")
         if result.returncode != 0 or not os.path.exists(target):
-            raise RuntimeError(f"PDF conversion failed: {result.stderr.decode(errors='replace')[-300:]}")
+            raise RuntimeError(f"{target_ext.upper()} conversion failed: {result.stderr.decode(errors='replace')[-300:]}")
         with open(target, "rb") as f:
             return f.read()
+
+
+def docx_to_pdf(data: bytes, timeout: int = 120) -> bytes:
+    return convert_with_libreoffice(data, "docx", "pdf", timeout)

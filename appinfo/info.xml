@@ -9,14 +9,14 @@
 	<summary>Lets the Assistant write Word documents, independent of the office suite.</summary>
 	<description>
 	<![CDATA[
-Registers a Task Processing provider that turns a description into an office document (currently .docx and .pdf).
+Registers a Task Processing provider that turns a description into an office document (.docx and .pdf) or a spreadsheet (.xlsx and .ods).
 It works with any office suite (Euro-Office, Collabora, ...) because it builds the file itself.
 The content is written by the text generation provider of your instance ("Generate text").
 
 This app needs Nextcloud Assistant and a text generation provider.
 ]]>
 	</description>
-	<version>0.2.0</version>
+	<version>0.3.0</version>
 	<licence>AGPL-3.0-or-later</licence>
 	<author>Michelle Antunes</author>
 	<namespace>OfficeDocgen</namespace>
@@ -32,7 +32,7 @@ This app needs Nextcloud Assistant and a text generation provider.
 		<docker-install>
 			<registry>ghcr.io</registry>
 			<image>michelleantunes/office_docgen</image>
-			<image-tag>0.2.0</image-tag>
+			<image-tag>0.3.0</image-tag>
 		</docker-install>
 		<environment-variables>
 			<variable>
@@ -40,6 +40,12 @@ This app needs Nextcloud Assistant and a text generation provider.
 				<display-name>Task type id</display-name>
 				<description>Task type this app registers. Leave the default unless you know why.</description>
 				<default>office_docgen:text_to_document</default>
+			</variable>
+			<variable>
+				<name>OFFICE_DOCGEN_SPREADSHEET_TASK_TYPE_ID</name>
+				<display-name>Spreadsheet task type id</display-name>
+				<description>Task type this app registers for spreadsheets. Leave the default unless you know why.</description>
+				<default>office_docgen:text_to_spreadsheet</default>
 			</variable>
 		</environment-variables>
 	</external-app>

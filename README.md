@@ -1,6 +1,6 @@
 # office_docgen
 
-A Nextcloud app (ExApp) that lets the Assistant write **Word (.docx) and PDF documents**, whatever office suite the
+A Nextcloud app (ExApp) that lets the Assistant write **Word (.docx), PDF and Excel (.xlsx / .ods) files**, whatever office suite the
 instance uses (Euro-Office, Collabora, ...). It builds the file itself, so it does not need `richdocuments`.
 
 ## Why
@@ -51,7 +51,8 @@ When `status` is `STATUS_SUCCESSFUL`, the output holds the id of the generated f
 Context Agent looks for fixed task type names (`FORMAT_TASK_TYPES` in its `doc_gen.py`). Two ways:
 
 - **Experimental, no change in Context Agent:** on an instance *without* `richdocuments`, set the environment
-  variable `OFFICE_DOCGEN_TASK_TYPE_ID=richdocuments:text_to_text_document` for the app, so that it registers the
+  variables `OFFICE_DOCGEN_TASK_TYPE_ID=richdocuments:text_to_text_document` and
+  `OFFICE_DOCGEN_SPREADSHEET_TASK_TYPE_ID=richdocuments:text_to_spreadsheet_document` for the app, so that it registers the
   name the agent already knows. Do not use this where Collabora is installed.
 - **Proper:** a pull request to `nextcloud/context_agent` adding `office_docgen:text_to_document` to
   `FORMAT_TASK_TYPES` for the formats it serves.
@@ -61,13 +62,14 @@ Context Agent looks for fixed task type names (`FORMAT_TASK_TYPES` in its `doc_g
 | Variable | Default | Meaning |
 |---|---|---|
 | `OFFICE_DOCGEN_TASK_TYPE_ID` | `office_docgen:text_to_document` | The task type id to register |
+| `OFFICE_DOCGEN_SPREADSHEET_TASK_TYPE_ID` | `office_docgen:text_to_spreadsheet` | The task type id registered for spreadsheets (the agent asks for `richdocuments:text_to_spreadsheet_document`) |
 | `OFFICE_DOCGEN_USE_LLM` | `1` | `0`: use the task's text as the Markdown of the document, without asking a model |
 
 ## Status
 
-Version 0.2: .docx and .pdf (the PDF is the Word file converted with headless LibreOffice, so both look the same). The Markdown-to-docx conversion and the task handling are covered by tests with a faked
+Version 0.3: .docx and .pdf (the PDF is the Word file converted with headless LibreOffice, so both look the same), and spreadsheets: .xlsx (header row, number cells, formulas, one sheet per table) and .ods (the xlsx converted with LibreOffice). Nextcloud's `/trigger` call wakes the worker at once, so a task starts without waiting for the 5 second poll. The Markdown-to-docx conversion and the task handling are covered by tests with a faked
 Nextcloud. **Not yet tested against a live Nextcloud**: the registration, the file upload and the output file in a real
-Task Processing run. Planned: .xlsx, .pptx.
+Task Processing run. Slides are left to the SlidePrepper app.
 
 ## Development
 

@@ -25,6 +25,20 @@ Description of the document:
 {description}
 """
 
+SPREADSHEET_PROMPT = """Create the spreadsheet described below.
+Rules:
+- Output only Markdown, without any introduction, comment or code fence.
+- Every sheet is a heading (##) with the sheet name, followed by one pipe table.
+- The first row of each table holds the column names.
+- Write numbers as plain numbers: no thousands separators, no currency symbols, no units inside number cells.
+- You may use formulas that start with = and refer to cells (for example =SUM(B2:B6)).
+- Do not write anything outside the headings and the tables.
+- Write in the language of the description.
+
+Description of the spreadsheet:
+{description}
+"""
+
 
 class DocgenError(Exception):
     """A failure whose message may be shown to the user."""
@@ -34,14 +48,17 @@ def use_llm() -> bool:
     return os.environ.get("OFFICE_DOCGEN_USE_LLM", "1").lower() not in ("0", "false", "no")
 
 
-async def write_markdown(nc, description: str, timeout: int = 600, poll: float = 3.0) -> str:
-    """Return the Markdown for the described document."""
+async def write_markdown(
+    nc, description: str, timeout: int = 600, poll: float = 3.0, kind: str = "document"
+) -> str:
+    """Return the Markdown for the described document (kind "spreadsheet": one table per sheet)."""
     if not use_llm():
         return description
+    template = SPREADSHEET_PROMPT if kind == "spreadsheet" else PROMPT
     response = await nc.ocs(
         "POST",
         "/ocs/v1.php/taskprocessing/schedule",
-        json={"type": "core:text2text", "appId": APP_ID, "input": {"input": PROMPT.format(description=description)}},
+        json={"type": "core:text2text", "appId": APP_ID, "input": {"input": template.format(description=description)}},
     )
     task_id = response["task"]["id"]
     deadline = time.monotonic() + timeout
