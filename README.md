@@ -1,6 +1,6 @@
 # office_docgen
 
-A Nextcloud app (ExApp) that lets the Assistant write **Word documents (.docx)**, whatever office suite the
+A Nextcloud app (ExApp) that lets the Assistant write **Word (.docx) and PDF documents**, whatever office suite the
 instance uses (Euro-Office, Collabora, ...). It builds the file itself, so it does not need `richdocuments`.
 
 ## Why
@@ -65,9 +65,9 @@ Context Agent looks for fixed task type names (`FORMAT_TASK_TYPES` in its `doc_g
 
 ## Status
 
-Version 0.1: .docx only. The Markdown-to-docx conversion and the task handling are covered by tests with a faked
+Version 0.2: .docx and .pdf (the PDF is the Word file converted with headless LibreOffice, so both look the same). The Markdown-to-docx conversion and the task handling are covered by tests with a faked
 Nextcloud. **Not yet tested against a live Nextcloud**: the registration, the file upload and the output file in a real
-Task Processing run. Planned: .xlsx, .pptx, PDF.
+Task Processing run. Planned: .xlsx, .pptx.
 
 ## Development
 

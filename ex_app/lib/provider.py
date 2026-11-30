@@ -35,6 +35,11 @@ PROVIDER = TaskProcessingProvider(
     name="Office document generator",
     task_type=TASK_TYPE_ID,
     expected_runtime=120,
-    input_shape_enum_values={"target_format": [ShapeEnumValue(name="Word (.docx)", value="docx")]},
+    input_shape_enum_values={
+        "target_format": [
+            ShapeEnumValue(name="Word (.docx)", value="docx"),
+            ShapeEnumValue(name="PDF (.pdf)", value="pdf"),
+        ]
+    },
     input_shape_defaults={"target_format": "docx"},
 )

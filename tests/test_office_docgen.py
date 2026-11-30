@@ -4,10 +4,12 @@
 import asyncio
 import io
 import os
+import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+import pytest  # noqa: E402
 from docx import Document  # noqa: E402
 
 from ex_app.lib import llm  # noqa: E402
@@ -131,9 +133,30 @@ def test_handler_reports_llm_failure(monkeypatch):
 
 def test_handler_rejects_other_formats():
     nc = FakeNc()
-    asyncio.run(handle_task(_task(target_format="pdf"), nc))
+    asyncio.run(handle_task(_task(target_format="odt"), nc))
     result = nc.providers.task_processing.result
-    assert result["output"] is None and "pdf" in result["user"]
+    assert result["output"] is None and "odt" in result["user"]
+
+
+@pytest.mark.skipif(not (shutil.which("soffice") or shutil.which("libreoffice")), reason="LibreOffice not installed")
+def test_handler_pdf(monkeypatch):
+    monkeypatch.setattr(asyncio, "sleep", lambda *_a, **_k: _done())
+    nc = FakeNc()
+    asyncio.run(handle_task(_task(target_format="pdf"), nc))
+    api = nc.providers.task_processing
+    assert api.result["output"] == {"file": 4711} and api.result["error"] is None
+    name, data, mime = api.uploaded[1]
+    assert name == "document.pdf" and mime == "application/pdf"
+    assert data.startswith(b"%PDF")
+
+
+def test_pdf_without_libreoffice_reports_error(monkeypatch):
+    monkeypatch.setattr(shutil, "which", lambda *_a, **_k: None)
+    monkeypatch.setenv("OFFICE_DOCGEN_USE_LLM", "0")
+    nc = FakeNc()
+    asyncio.run(handle_task(_task(text="# T\n\nx", target_format="pdf"), nc))
+    result = nc.providers.task_processing.result
+    assert result["output"] is None and "LibreOffice" in result["error"]
 
 
 async def _done():

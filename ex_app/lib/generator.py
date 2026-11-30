@@ -7,11 +7,16 @@ Supported: headings (#..######), paragraphs, bullet and numbered lists
 blocks and pipe tables. Everything else is written as plain text.
 """
 import io
+import os
 import re
+import shutil
+import subprocess
+import tempfile
 
 from docx import Document
 
 DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+PDF_MIME = "application/pdf"
 
 _INLINE = re.compile(r"(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)")
 _HEADING = re.compile(r"^(#{1,6})\s+(.*\S)\s*$")
@@ -143,3 +148,26 @@ def build_docx(markdown: str) -> bytes:
     buffer = io.BytesIO()
     doc.save(buffer)
     return buffer.getvalue()
+
+
+def docx_to_pdf(data: bytes, timeout: int = 120) -> bytes:
+    """Convert a .docx to PDF with headless LibreOffice, so the PDF looks like the Word file."""
+    soffice = shutil.which("soffice") or shutil.which("libreoffice")
+    if not soffice:
+        raise RuntimeError("LibreOffice is not installed in this container, PDF output is not available")
+    with tempfile.TemporaryDirectory(prefix="docgen_") as work:
+        source = os.path.join(work, "document.docx")
+        with open(source, "wb") as f:
+            f.write(data)
+        # A private profile directory: parallel conversions must not share (and lock) one profile.
+        profile = "file://" + os.path.join(work, "profile")
+        result = subprocess.run(
+            [soffice, f"-env:UserInstallation={profile}", "--headless", "--convert-to", "pdf",
+             "--outdir", work, source],
+            capture_output=True, timeout=timeout, check=False,
+        )
+        target = os.path.join(work, "document.pdf")
+        if result.returncode != 0 or not os.path.exists(target):
+            raise RuntimeError(f"PDF conversion failed: {result.stderr.decode(errors='replace')[-300:]}")
+        with open(target, "rb") as f:
+            return f.read()
