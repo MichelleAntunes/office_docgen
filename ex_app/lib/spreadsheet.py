@@ -23,6 +23,30 @@ _INLINE = re.compile(r"\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`")
 _BAD_SHEET_CHARS = re.compile(r"[\[\]:*?/\\]")
 
 
+# Formulas inside an .xlsx file are always stored with English function names and "," between arguments,
+# whatever language the user's Excel shows. The model often writes them the German/Portuguese way
+# (=SUMME(D2:D4), =SOMA(D2:D4)), which Excel then rejects as #NAME?.
+_FUNCTION_NAMES = {
+    "SUMME": "SUM", "SOMA": "SUM", "SOMME": "SUM",
+    "MITTELWERT": "AVERAGE", "MEDIA": "AVERAGE", "MOYENNE": "AVERAGE",
+    "ANZAHL": "COUNT", "ANZAHL2": "COUNTA",
+    "WENN": "IF", "SE": "IF", "SI": "IF",
+    "RUNDEN": "ROUND", "AUFRUNDEN": "ROUNDUP", "ABRUNDEN": "ROUNDDOWN",
+    "PRODUKT": "PRODUCT", "SUMMEWENN": "SUMIF", "ZAEHLENWENN": "COUNTIF",
+    "UND": "AND", "ODER": "OR", "NICHT": "NOT",
+    "WURZEL": "SQRT", "POTENZ": "POWER", "HEUTE": "TODAY", "JETZT": "NOW",
+}
+_FUNCTION_CALL = re.compile(r"([A-Za-z0-9_]+)\(")
+
+
+def _english_formula(formula: str) -> str:
+    def rename(match: re.Match) -> str:
+        name = match.group(1)
+        return _FUNCTION_NAMES.get(name.upper(), name) + "("
+
+    return _FUNCTION_CALL.sub(rename, formula).replace(";", ",")
+
+
 class SpreadsheetError(ValueError):
     """The text has no table to build a sheet from."""
 
@@ -51,7 +75,7 @@ def _cell_value(raw: str):
         return None, None, False
     if text.startswith("="):
         if _SAFE_FORMULA.match(text):
-            return text, None, False
+            return _english_formula(text), None, False
         return text, None, True
     percent = _PERCENT.match(text)
     if percent:

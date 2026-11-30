@@ -198,6 +198,13 @@ def test_xlsx_structure_and_types():
     assert _sheet(build_xlsx(SHEET_MD))["Notes"]["A2"].value == "Check the numbers"  # markdown stripped
 
 
+def test_xlsx_formula_names_are_english():
+    md = "| A | B |\n|---|---|\n| 1 | 2 |\n| 3 | 4 |\n| =SUMME(A2:A3) | =summe(A2;B3) |\n| =SOMA(A2:A3) | =B2*A2 |\n"
+    ws = _sheet(build_xlsx(md)).active
+    assert [ws["A4"].value, ws["B4"].value] == ["=SUM(A2:A3)", "=SUM(A2,B3)"]
+    assert [ws["A5"].value, ws["B5"].value] == ["=SUM(A2:A3)", "=B2*A2"]
+
+
 def test_xlsx_unsafe_formula_stays_text():
     wb = _sheet(build_xlsx('| A |\n|---|\n| =HYPERLINK("http://evil","x") |\n| =\'[book]Sheet\'!A1 |\n'))
     ws = wb.active

@@ -16,7 +16,7 @@ The content is written by the text generation provider of your instance ("Genera
 This app needs Nextcloud Assistant and a text generation provider.
 ]]>
 	</description>
-	<version>0.3.0</version>
+	<version>0.3.1</version>
 	<licence>AGPL-3.0-or-later</licence>
 	<author>Michelle Antunes</author>
 	<namespace>OfficeDocgen</namespace>
@@ -32,7 +32,7 @@ This app needs Nextcloud Assistant and a text generation provider.
 		<docker-install>
 			<registry>ghcr.io</registry>
 			<image>michelleantunes/office_docgen</image>
-			<image-tag>0.3.0</image-tag>
+			<image-tag>0.3.1</image-tag>
 		</docker-install>
 		<environment-variables>
 			<variable>
